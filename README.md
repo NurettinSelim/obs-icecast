@@ -23,7 +23,7 @@ video platform at the same time.
 |---|---|
 | macOS | 13.0 or newer |
 | Hardware | Apple Silicon (arm64) |
-| OBS Studio | 32.2.x — must bundle libavcodec major **62** |
+| OBS Studio | 32.2.x or 33.0.x — must bundle libavcodec major **62** |
 
 macOS 13 is the floor because OBS's own bundled Qt frameworks are built for it,
 not an arbitrary choice. The plugin ships no FFmpeg or LAME of its own; it uses
@@ -36,7 +36,7 @@ the copies already inside `OBS.app`, which is why the OBS major matters.
 ```bash
 mkdir -p ~/Library/Application\ Support/obs-studio/plugins
 
-unzip -o ~/Downloads/obs-icecast-1.5.0-arm64.zip \
+unzip -o ~/Downloads/obs-icecast-1.5.1-arm64.zip \
       -d ~/Library/Application\ Support/obs-studio/plugins/
 
 xattr -dr com.apple.quarantine \
@@ -359,7 +359,7 @@ codesign --force --sign - --identifier io.github.nurettinselim.obs-icecast \
          --timestamp=none build/obs-icecast.plugin
 
 ditto -c -k --keepParent build/obs-icecast.plugin \
-      obs-icecast-1.5.0-arm64.zip
+      obs-icecast-1.5.1-arm64.zip
 ```
 
 `simde` is needed because `libobs`'s SSE-intrinsics header pulls in
