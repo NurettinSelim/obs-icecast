@@ -126,9 +126,23 @@ static QIcon make_gear_icon(const QColor &color)
 /* ------------------------------------------------------------------ */
 
 /*
+ * OBS 33 dropped "Monitor Only": monitoring is now on or off, and on means
+ * monitor and output (obs_source_set_monitoring_enabled stores it as
+ * MONITOR_AND_OUTPUT), so the monitor-only test below can never hit there.
+ * OBS 33 also logs a deprecation warning on every
+ * obs_source_get_monitoring_type call, and the once-a-second scan made that
+ * ~3 lines a second, ~180,000 a day, in the OBS log. Ask only on older OBS.
+ */
+static bool obs_has_monitor_only(void)
+{
+	static const bool has = (obs_get_version() >> 24) < 33;
+	return has;
+}
+
+/*
  * What is actually on an OBS audio track, as libobs sees it. A source feeds
- * mix N only if it is assigned to N, active, unmuted and not monitor-only —
- * the same four tests obs-audio.c applies when it builds the mix.
+ * mix N only if it is assigned to N, active, unmuted and (before OBS 33) not
+ * monitor-only — the same tests obs-audio.c applies when it builds the mix.
  */
 struct track_scan {
 	int track;         /* 0-based mixer index */
@@ -149,9 +163,9 @@ static bool scan_track_source(void *param, obs_source_t *src)
 	const char *name = obs_source_get_name(src);
 
 	/*
-	 * Four reasons a source contributes nothing, checked in this order —
-	 * first hit wins. Track assignment comes first because that is what
-	 * the combo above this label controls.
+	 * Four reasons a source contributes nothing (the last only before
+	 * OBS 33), checked in this order — first hit wins. Track assignment
+	 * comes first because that is what the combo above this label controls.
 	 */
 	const char *reason = nullptr;
 	if (!(obs_source_get_audio_mixers(src) & (1u << scan->track)))
@@ -160,8 +174,9 @@ static bool scan_track_source(void *param, obs_source_t *src)
 		reason = "not in the active scene";
 	else if (obs_source_muted(src))
 		reason = "muted";
-	else if (obs_source_get_monitoring_type(src) ==
-		 OBS_MONITORING_TYPE_MONITOR_ONLY)
+	else if (obs_has_monitor_only() &&
+		 obs_source_get_monitoring_type(src) ==
+			 OBS_MONITORING_TYPE_MONITOR_ONLY)
 		reason = "monitor only";
 
 	if (!reason) {
