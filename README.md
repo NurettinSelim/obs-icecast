@@ -36,7 +36,7 @@ the copies already inside `OBS.app`, which is why the OBS major matters.
 ```bash
 mkdir -p ~/Library/Application\ Support/obs-studio/plugins
 
-unzip -o ~/Downloads/obs-icecast-1.5.1-arm64.zip \
+unzip -o ~/Downloads/obs-icecast-1.5.2-arm64.zip \
       -d ~/Library/Application\ Support/obs-studio/plugins/
 
 xattr -dr com.apple.quarantine \
@@ -340,6 +340,10 @@ viewers see:
 [obs-icecast] kick: radyozu now shows: Kahve & Sohbet
 ```
 
+Kick answers `HTTP 500` to a title that starts like an HTML tag, such as
+`<developer log/>`. The plugin sends `‹` instead of `<` to Kick; the radio line
+keeps the name as typed.
+
 Offline, Kick's API reports no title at all, but it keeps the one that was
 set and uses it for the next stream (the creator dashboard shows it). The log
 then says `radyozu is offline; the title is kept for the next stream`.
@@ -359,7 +363,7 @@ codesign --force --sign - --identifier io.github.nurettinselim.obs-icecast \
          --timestamp=none build/obs-icecast.plugin
 
 ditto -c -k --keepParent build/obs-icecast.plugin \
-      obs-icecast-1.5.1-arm64.zip
+      obs-icecast-1.5.2-arm64.zip
 ```
 
 `simde` is needed because `libobs`'s SSE-intrinsics header pulls in

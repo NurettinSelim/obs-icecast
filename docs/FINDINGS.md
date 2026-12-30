@@ -753,6 +753,13 @@ returned an **empty `stream_title` both before and after** — it reports the
 live stream's title only. An offline `PATCH` is therefore not lost; it is the
 title the next stream starts with.
 
+**`<` in a title (December 2026, studio logs).** `<developer log/>` got `500
+Internal server error` on 4 of 4 `PATCH`es (15 and 22 December);
+`developer log/>` got `204` on 4 of 4. No other title in those logs failed.
+Why Kick fails is not known; a tag-stripping step on their side would fit.
+Since 1.5.2 the Kick lane sends U+2039 (`‹`) for `<`; radio.co gets the name
+unchanged.
+
 ### 8.2 Loopback sign-in listener
 
 A self-test linked against `OBS.app`'s libobs drove `kick_auth_*` directly:
