@@ -476,8 +476,28 @@ TitleSync::Attempt TitleSync::kickRefreshLocked()
 	return result;
 }
 
-TitleSync::Attempt TitleSync::kickAttempt(const std::string &title)
+/*
+ * Kick answers HTTP 500 to a title that starts like an HTML tag: seen every
+ * time for "<developer log/>", never for "developer log/>" (OBS logs,
+ * December 2026). Send U+2039 in place of "<"; it looks nearly the same.
+ * radio.co still gets the name as typed.
+ */
+static std::string kick_safe_title(const std::string &name)
 {
+	std::string out;
+	out.reserve(name.size() + 8);
+	for (const char c : name) {
+		if (c == '<')
+			out += "\xE2\x80\xB9";
+		else
+			out += c;
+	}
+	return out;
+}
+
+TitleSync::Attempt TitleSync::kickAttempt(const std::string &name)
+{
+	const std::string title = kick_safe_title(name);
 	std::lock_guard<std::mutex> lock(tokenMutex);
 
 	if (!kickLoadLocked())

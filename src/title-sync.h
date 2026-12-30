@@ -98,7 +98,7 @@ signals:
 private:
 	struct Attempt;
 	Attempt radioAttempt(const std::string &title);
-	Attempt kickAttempt(const std::string &title);
+	Attempt kickAttempt(const std::string &name);
 	Attempt kickRefreshLocked();
 	bool kickLoadLocked();
 	void kickStoreLocked();
